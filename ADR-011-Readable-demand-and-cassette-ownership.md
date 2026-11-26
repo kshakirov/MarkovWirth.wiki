@@ -14,11 +14,12 @@ Experiments established that `MAIN_TURN` says who owns shared memory, but not wh
 - Notify only when ownership is transferred to the other side.
 - Reload and validate cassette state after every `Atomics.waitAsync()` wake-up.
 - Push each borrowed cassette at most once.
-- Keep demand that arrives during a live borrowed cassette pending until release and publication of the next cassette.
+- Keep demand inside the same live `_read()` call: first wait for release (`MAIN_TURN` changes), continue the state loop, then wait for the next worker publication (`WORKER_TURN` changes).
 - Keep `BORROWED` and `OWNED` lifetime contracts explicit.
+- When one worker cassette produces both payloads, mark it claimed before the first `push()`, publish prepared `OWNED`, then `BORROWED`. Re-entrant `_read()` therefore waits instead of processing that cassette again.
 - Map natural `DESTROYED` to `push(null)` only after publishable data is handled; propagate failures as stream errors.
 
-The invariant is accepted for the experiment. The exact pending-demand mechanism remains open.
+The consumer releases shared memory only for `BORROWED`. A real `push()` or `push(null)` ends the current `_read()` state loop.
 
 ## Rationale
 
@@ -32,4 +33,4 @@ Stream demand and shared-memory ownership are independent. Treating either one a
 
 ## Status
 
-Proposed.
+Accepted and experimentally implemented. The full run published five `OWNED` rows and seven `BORROWED` cassettes, survived re-entrant `_read()`, reached `DESTROYED`, and exited normally. Handling the return value of multiple `push()` calls remains follow-up work.
