@@ -15,6 +15,7 @@ This is the central ADR registry. It records the documents as they exist; it doe
 | 009 | Static cassette and aligned bounds | Accepted for implementation | Target design preceding ADR-010. |
 | 010 | Heap allocation removal and stationary cassette | Accepted and implemented | Recorded as implemented in the Markov core. |
 | [011](ADR-011-Readable-demand-and-cassette-ownership) | Readable demand and cassette ownership | Accepted | Two-phase `_read()` loop and combined `OWNED`/`BORROWED` publication verified experimentally. |
+| [013](ADR-013-Avro-structural-recognition) | Avro structural recognition and deferred interpretation | Accepted for the current experimental stage | Primitive types and non-recursive records. |
 
 The historical ADR files live in [`docs/adr`](https://github.com/kshakirov/MarkovWirth/tree/dev-1/docs/adr). Their language and format are inconsistent; the registry exposes that debt instead of rewriting history.
 
